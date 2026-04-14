@@ -1,0 +1,76 @@
+﻿<div class="page">
+  <div class="sec-head">
+    <h2 class="sec-title">Saved Events</h2>
+    <span class="sec-count" id="saved-count-label">Loading…</span>
+  </div>
+
+  <div id="saved-grid" class="events-grid"></div>
+
+  <div id="saved-empty" class="bookmarks-empty" style="display:none">
+    <div style="font-size:3rem; margin-bottom:16px">📌</div>
+    <h3 style="font-family:var(--font-display); font-size:1.4rem; margin-bottom:8px">No saved events yet</h3>
+    <p style="color:var(--muted)">Browse events and tap the bookmark icon to save them here.</p>
+  </div>
+</div>
+
+<script>
+// Load bookmarks from localStorage and fetch event details
+async function loadSaved() {
+  const user = getUser();
+  if (!user) { window.location.href = "/login"; return; }
+
+  const bookmarks = JSON.parse(localStorage.getItem("ss_bookmarks") || "[]");
+  const countEl = document.getElementById("saved-count-label");
+  const grid    = document.getElementById("saved-grid");
+  const empty   = document.getElementById("saved-empty");
+
+  if (!bookmarks.length) {
+    countEl.textContent = "0 saved";
+    empty.style.display = "block";
+    return;
+  }
+
+  countEl.textContent = bookmarks.length + " saved";
+
+  // Fetch each event
+  const results = await Promise.allSettled(
+    bookmarks.map((id) => fetch("/api/events/" + id).then((r) => r.json()))
+  );
+
+  const events = results
+    .filter((r) => r.status === "fulfilled" && !r.value.error)
+    .map((r) => r.value);
+
+  if (!events.length) {
+    empty.style.display = "block";
+    return;
+  }
+
+  grid.innerHTML = events.map((ev) => `
+    <a href="/events/${ev._id}" class="card">
+      ${ev.image
+        ? `<img class="card-img" src="${ev.image}" alt="${ev.title}" />`
+        : `<div class="card-img-placeholder cat-bg-${ev.category}">${ev.emoji}</div>`}
+      <div class="card-body">
+        <div class="card-meta">
+          <span class="cat-badge cat-${ev.category}">${ev.category}</span>
+          <span class="date-pill">${formatDate(ev.date)}</span>
+        </div>
+        <div class="card-title">${ev.title}</div>
+        <div class="card-desc">${ev.description}</div>
+      </div>
+      <div class="card-footer">
+        <span class="card-loc">📍 ${ev.location.split(",")[0]}</span>
+        <button class="bookmark-btn" onclick="toggleBookmark(event, '${ev._id}')">🔖</button>
+      </div>
+    </a>
+  `).join("");
+}
+
+function formatDate(d) {
+  return new Date(d + "T00:00:00").toLocaleDateString("en-US", { weekday:"short", month:"short", day:"numeric" });
+}
+
+loadSaved();
+</script>
+<script src="/js/home.js"></script>

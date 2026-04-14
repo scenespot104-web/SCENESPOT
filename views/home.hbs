@@ -1,0 +1,137 @@
+﻿<!-- ── Hero ──────────────────────────────────────────────────────────────── -->
+<div class="hero">
+  <div class="hero-eyebrow">📍 Your Community, Your Events</div>
+  <h1 class="hero-title">Discover what''s <em>happening</em> near you</h1>
+  <p class="hero-sub">From concerts to clean-up days, find and share local events that bring your neighborhood to life.</p>
+  <form class="hero-search" action="/" method="GET" id="hero-form">
+    <input name="search" value="{{search}}" placeholder="Search events, places, or keywords…" autocomplete="off" />
+    <!-- preserve other filters -->
+    <input type="hidden" name="category" value="{{category}}" />
+    <input type="hidden" name="date"     value="{{date}}" />
+    <button type="submit">Search</button>
+  </form>
+</div>
+
+<div class="page">
+
+  <!-- ── Filter Bar ──────────────────────────────────────────────────────── -->
+  <div style="padding-top:32px">
+    <div class="filter-bar">
+      <!-- Date filters — clicking navigates with query param -->
+      <a href="/?category={{category}}&date=all&search={{search}}"         class="chip {{#if dateAll}}active{{/if}}">All Dates</a>
+      <a href="/?category={{category}}&date=today&search={{search}}"       class="chip {{#if dateToday}}active{{/if}}">Today</a>
+      <a href="/?category={{category}}&date=this+weekend&search={{search}}" class="chip {{#if dateWeekend}}active{{/if}}">This Weekend</a>
+      <a href="/?category={{category}}&date=upcoming&search={{search}}"    class="chip {{#if dateUpcoming}}active{{/if}}">Upcoming</a>
+
+      <span class="filter-divider"></span>
+
+      <!-- Category filters -->
+      <a href="/?category=all&date={{date}}&search={{search}}"       class="chip {{#if catAll}}active{{/if}}">All</a>
+      <a href="/?category=music&date={{date}}&search={{search}}"     class="chip cat-music {{#if catMusic}}active{{/if}}">Music</a>
+      <a href="/?category=sports&date={{date}}&search={{search}}"    class="chip cat-sports {{#if catSports}}active{{/if}}">Sports</a>
+      <a href="/?category=food&date={{date}}&search={{search}}"      class="chip cat-food {{#if catFood}}active{{/if}}">Food</a>
+      <a href="/?category=family&date={{date}}&search={{search}}"    class="chip cat-family {{#if catFamily}}active{{/if}}">Family</a>
+      <a href="/?category=community&date={{date}}&search={{search}}" class="chip cat-community {{#if catCommunity}}active{{/if}}">Community</a>
+    </div>
+  </div>
+
+  {{#if events.length}}
+
+    <!-- ── Featured Events ─────────────────────────────────────────────── -->
+    {{#if featuredEvents.length}}
+    <div class="sec-head">
+      <h2 class="sec-title">✦ Featured Events</h2>
+      <span class="sec-count">{{featuredCount}} featured</span>
+    </div>
+    <div class="featured-grid">
+      {{#each featuredEvents}}
+      <a href="/events/{{this.id}}" class="card" data-id="{{this.id}}">
+        {{#if this.image}}
+          <img class="card-img" src="{{this.image}}" alt="{{this.title}}" />
+        {{else}}
+          <div class="card-img-placeholder cat-bg-{{this.category}}">{{this.emoji}}</div>
+        {{/if}}
+        <div class="card-body">
+          <div class="card-meta">
+            <span class="cat-badge cat-{{this.category}}">{{this.category}}</span>
+            <span class="featured-badge">⭐ Featured</span>
+            <span class="date-pill">{{this.fmtDate}}</span>
+          </div>
+          <div class="card-title">{{this.title}}</div>
+          <div class="card-desc">{{this.description}}</div>
+        </div>
+        <div class="card-footer">
+          <span class="card-loc">📍 {{this.locationShort}}</span>
+          <button class="bookmark-btn" data-id="{{this.id}}" onclick="toggleBookmark(event, '{{this.id}}')" title="Save event">📌</button>
+        </div>
+      </a>
+      {{/each}}
+    </div>
+    {{/if}}
+
+    <!-- ── All Upcoming Events ──────────────────────────────────────────── -->
+    <div class="sec-head">
+      <h2 class="sec-title">Upcoming Events</h2>
+      <span class="sec-count">{{totalCount}} events</span>
+    </div>
+    <div class="events-grid">
+      {{#each otherEvents}}
+      <a href="/events/{{this.id}}" class="card" data-id="{{this.id}}">
+        {{#if this.image}}
+          <img class="card-img" src="{{this.image}}" alt="{{this.title}}" />
+        {{else}}
+          <div class="card-img-placeholder cat-bg-{{this.category}}">{{this.emoji}}</div>
+        {{/if}}
+        <div class="card-body">
+          <div class="card-meta">
+            <span class="cat-badge cat-{{this.category}}">{{this.category}}</span>
+            <span class="date-pill">{{this.fmtDate}}</span>
+          </div>
+          <div class="card-title">{{this.title}}</div>
+          <div class="card-desc">{{this.description}}</div>
+        </div>
+        <div class="card-footer">
+          <span class="card-loc">📍 {{this.locationShort}}</span>
+          <button class="bookmark-btn" data-id="{{this.id}}" onclick="toggleBookmark(event, '{{this.id}}')" title="Save event">📌</button>
+        </div>
+      </a>
+      {{/each}}
+
+      {{#unless otherEvents.length}}
+        {{#each featuredEvents}}
+        <a href="/events/{{this.id}}" class="card" data-id="{{this.id}}">
+          {{#if this.image}}
+            <img class="card-img" src="{{this.image}}" alt="{{this.title}}" />
+          {{else}}
+            <div class="card-img-placeholder cat-bg-{{this.category}}">{{this.emoji}}</div>
+          {{/if}}
+          <div class="card-body">
+            <div class="card-meta">
+              <span class="cat-badge cat-{{this.category}}">{{this.category}}</span>
+              <span class="featured-badge">⭐ Featured</span>
+              <span class="date-pill">{{this.fmtDate}}</span>
+            </div>
+            <div class="card-title">{{this.title}}</div>
+            <div class="card-desc">{{this.description}}</div>
+          </div>
+          <div class="card-footer">
+            <span class="card-loc">📍 {{this.locationShort}}</span>
+            <button class="bookmark-btn" data-id="{{this.id}}" onclick="toggleBookmark(event, '{{this.id}}')" title="Save event">📌</button>
+          </div>
+        </a>
+        {{/each}}
+      {{/unless}}
+    </div>
+
+  {{else}}
+    <!-- ── Empty State ─────────────────────────────────────────────────── -->
+    <div class="empty">
+      <div class="empty-icon">🔍</div>
+      <h3>No events found</h3>
+      <p>Try adjusting your search or filters.</p>
+    </div>
+  {{/if}}
+
+</div>
+
+<script src="/js/home.js"></script>

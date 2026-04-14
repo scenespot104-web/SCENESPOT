@@ -1,0 +1,65 @@
+<div class="auth-page">
+  <div class="auth-card">
+    <div class="auth-header">
+      <a href="/" class="nav-logo" style="font-size:1.6rem; text-decoration:none">Scene<span style="color:var(--rust)">Spot</span></a>
+      <h1 class="form-title" style="margin-top:16px">Welcome back</h1>
+      <p class="form-sub">Sign in to save events, RSVP, and more.</p>
+    </div>
+
+    <div id="error-msg" class="error-banner" style="display:none"></div>
+
+    <div class="field">
+      <label for="email">Email</label>
+      <input id="email" type="email" placeholder="you@example.com" autocomplete="email" />
+    </div>
+
+    <div class="field">
+      <label for="password">Password</label>
+      <input id="password" type="password" placeholder="••••••••" autocomplete="current-password" />
+    </div>
+
+    <button class="submit-btn" id="login-btn" onclick="doLogin()">Sign In →</button>
+
+    <p style="text-align:center; margin-top:20px; color:var(--muted); font-size:.88rem">
+      Don''t have an account? <a href="/register" style="color:var(--rust); font-weight:600">Register</a>
+    </p>
+  </div>
+</div>
+
+<script>
+async function doLogin() {
+  const btn   = document.getElementById("login-btn");
+  const email = document.getElementById("email").value.trim();
+  const pass  = document.getElementById("password").value;
+  const errEl = document.getElementById("error-msg");
+  errEl.style.display = "none";
+
+  if (!email || !pass) { showError("Please fill in all fields."); return; }
+
+  btn.disabled = true;
+  btn.textContent = "Signing in…";
+
+  try {
+    const res  = await fetch("/api/auth/login", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ email, password: pass }),
+    });
+    const data = await res.json();
+    if (!res.ok) throw new Error(data.error || "Login failed");
+    saveToken(data.token);
+    window.location.href = "/";
+  } catch (e) {
+    showError(e.message);
+    btn.disabled = false;
+    btn.textContent = "Sign In →";
+  }
+
+  function showError(msg) {
+    errEl.textContent = msg;
+    errEl.style.display = "block";
+  }
+}
+
+document.addEventListener("keydown", (e) => { if (e.key === "Enter") doLogin(); });
+</script>

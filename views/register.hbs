@@ -1,0 +1,80 @@
+﻿<div class="auth-page">
+  <div class="auth-card">
+    <div class="auth-header">
+      <a href="/" class="nav-logo" style="font-size:1.6rem; text-decoration:none">Scene<span style="color:var(--rust)">Spot</span></a>
+      <h1 class="form-title" style="margin-top:16px">Create an account</h1>
+      <p class="form-sub">Join SceneSpot to save events, RSVP, and post your own.</p>
+    </div>
+
+    <div id="error-msg" class="error-banner" style="display:none"></div>
+
+    <div class="field">
+      <label for="name">Full Name</label>
+      <input id="name" type="text" placeholder="Jane Smith" autocomplete="name" />
+    </div>
+
+    <div class="field">
+      <label for="email">Email</label>
+      <input id="email" type="email" placeholder="you@example.com" autocomplete="email" />
+    </div>
+
+    <div class="field">
+      <label for="password">Password</label>
+      <input id="password" type="password" placeholder="At least 8 characters" autocomplete="new-password" />
+    </div>
+
+    <div class="field">
+      <label for="role">Account Type</label>
+      <select id="role">
+        <option value="user">Attendee — I want to discover and save events</option>
+        <option value="organizer">Organizer — I want to create and manage events</option>
+      </select>
+    </div>
+
+    <button class="submit-btn" id="register-btn" onclick="doRegister()">Create Account →</button>
+
+    <p style="text-align:center; margin-top:20px; color:var(--muted); font-size:.88rem">
+      Already have an account? <a href="/login" style="color:var(--rust); font-weight:600">Sign in</a>
+    </p>
+  </div>
+</div>
+
+<script>
+async function doRegister() {
+  const btn    = document.getElementById("register-btn");
+  const name   = document.getElementById("name").value.trim();
+  const email  = document.getElementById("email").value.trim();
+  const pass   = document.getElementById("password").value;
+  const role   = document.getElementById("role").value;
+  const errEl  = document.getElementById("error-msg");
+  errEl.style.display = "none";
+
+  if (!name || !email || !pass) { showError("Please fill in all fields."); return; }
+  if (pass.length < 8) { showError("Password must be at least 8 characters."); return; }
+
+  btn.disabled = true;
+  btn.textContent = "Creating account…";
+
+  try {
+    const res  = await fetch("/api/auth/register", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ name, email, password: pass, role }),
+    });
+    const data = await res.json();
+    if (!res.ok) throw new Error(data.error || "Registration failed");
+    saveToken(data.token);
+    showToast("Account created! Welcome to SceneSpot 🎉");
+    setTimeout(() => { window.location.href = "/"; }, 1000);
+  } catch (e) {
+    showError(e.message);
+    btn.disabled = false;
+    btn.textContent = "Create Account →";
+  }
+
+  function showError(msg) {
+    errEl.textContent = msg;
+    errEl.style.display = "block";
+  }
+}
+</script>

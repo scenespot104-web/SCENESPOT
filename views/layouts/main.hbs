@@ -1,0 +1,75 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SceneSpot — Local Events</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,700;0,900;1,700&family=DM+Sans:wght@300;400;500;600&family=DM+Mono:wght@400;500&display=swap" />
+  <link rel="stylesheet" href="/css/styles.css" />
+</head>
+<body>
+
+  <!-- ── Navigation ─────────────────────────────────────────────────────── -->
+  <nav class="nav" id="main-nav">
+    <a href="/" class="nav-brand">
+      <span class="nav-logo">Scene<span>Spot</span></span>
+      <span class="nav-by">by Eric</span>
+    </a>
+
+    <div class="nav-links" id="nav-links">
+      <!-- Static links (always shown) -->
+      <a href="/" class="nav-btn" id="nav-events">Events</a>
+
+      <!-- Logged-in only — shown/hidden by auth.js -->
+      <a href="/saved" class="nav-btn" id="nav-saved" style="display:none">Saved <span id="saved-count"></span></a>
+
+      <!-- Organizer/Admin only -->
+      <a href="/add-event" class="nav-btn primary" id="nav-add" style="display:none">+ Add Event</a>
+
+      <!-- Admin only -->
+      <a href="/admin" class="nav-btn" id="nav-admin" style="display:none">Admin</a>
+
+      <!-- Guest only — hidden after login -->
+      <a href="/login"    class="nav-btn" id="nav-login"    >Login</a>
+      <a href="/register" class="nav-btn primary" id="nav-register">Register</a>
+
+      <!-- Logged-in only — shown by auth.js -->
+      <span class="nav-user" id="nav-user" style="display:none">
+        <span class="role-badge" id="nav-role-badge"></span>
+        <span id="nav-name"></span>
+      </span>
+      <button class="nav-btn" id="nav-logout" style="display:none" onclick="logout()">Logout</button>
+    </div>
+
+    <button class="hamburger" onclick="toggleMobileMenu()" aria-label="Menu">
+      <span></span><span></span><span></span>
+    </button>
+  </nav>
+
+  <!-- ── Mobile Menu ────────────────────────────────────────────────────── -->
+  <div class="mobile-menu" id="mobile-menu" style="display:none">
+    <a href="/" class="nav-btn">Events</a>
+    <a href="/saved"    class="nav-btn" id="m-saved"    style="display:none">Saved</a>
+    <a href="/add-event" class="nav-btn primary" id="m-add" style="display:none">+ Add Event</a>
+    <a href="/admin"    class="nav-btn" id="m-admin"   style="display:none">Admin</a>
+    <a href="/login"    class="nav-btn" id="m-login"   >Login</a>
+    <a href="/register" class="nav-btn primary" id="m-register">Register</a>
+    <button class="nav-btn" id="m-logout" style="display:none" onclick="logout()">Logout</button>
+  </div>
+
+  <!-- ── Page Content ───────────────────────────────────────────────────── -->
+  {{{body}}}
+
+  <!-- ── Footer ────────────────────────────────────────────────────────── -->
+  <footer class="footer">
+    <strong>SceneSpot</strong> &nbsp;·&nbsp; Your local events, all in one place &nbsp;·&nbsp; Made with ♥ by Eric
+  </footer>
+
+  <!-- ── Toast Container ───────────────────────────────────────────────── -->
+  <div id="toast-container"></div>
+
+  <!-- ── Shared Scripts ────────────────────────────────────────────────── -->
+  <script src="/js/auth.js"></script>
+</body>
+</html>

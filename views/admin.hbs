@@ -1,0 +1,108 @@
+﻿<div class="page">
+  <div class="sec-head">
+    <h2 class="sec-title">Admin Dashboard</h2>
+    <span class="sec-count">{{pendingCount}} pending · {{userCount}} users</span>
+  </div>
+
+  <!-- ── Tabs ──────────────────────────────────────────────────────────────── -->
+  <div class="admin-tabs">
+    <button class="tab-btn active" onclick="switchTab(''pending'', this)">Pending Events ({{pendingCount}})</button>
+    <button class="tab-btn" onclick="switchTab(''all-events'', this)">All Events</button>
+    <button class="tab-btn" onclick="switchTab(''users'', this)">Users ({{userCount}})</button>
+  </div>
+
+  <!-- ── Pending Events Tab ─────────────────────────────────────────────────── -->
+  <div id="tab-pending" class="tab-content">
+    {{#if pendingEvents.length}}
+    <table class="admin-table">
+      <thead>
+        <tr>
+          <th>Event</th><th>Category</th><th>Date</th><th>Organizer</th><th>Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        {{#each pendingEvents}}
+        <tr id="pending-row-{{this.id}}">
+          <td><strong>{{this.title}}</strong></td>
+          <td><span class="cat-badge cat-{{this.category}}">{{this.category}}</span></td>
+          <td>{{this.fmtDate}}</td>
+          <td>{{this.organizerName}}</td>
+          <td class="action-cell">
+            <button class="btn-approve" onclick="approveEvent(''{{this.id}}'', false)">Approve</button>
+            <button class="btn-approve btn-feature" onclick="approveEvent(''{{this.id}}'', true)">Approve + Feature</button>
+            <button class="btn-reject"  onclick="rejectEvent(''{{this.id}}'')">Reject</button>
+          </td>
+        </tr>
+        {{/each}}
+      </tbody>
+    </table>
+    {{else}}
+    <div class="empty" style="padding:40px 0">
+      <div class="empty-icon">✅</div>
+      <h3>No pending events</h3>
+      <p>All events have been reviewed.</p>
+    </div>
+    {{/if}}
+  </div>
+
+  <!-- ── All Events Tab ─────────────────────────────────────────────────────── -->
+  <div id="tab-all-events" class="tab-content" style="display:none">
+    <table class="admin-table">
+      <thead>
+        <tr><th>Event</th><th>Category</th><th>Date</th><th>Status</th><th>Featured</th><th>Actions</th></tr>
+      </thead>
+      <tbody>
+        {{#each allEvents}}
+        <tr id="event-row-{{this.id}}">
+          <td><a href="/events/{{this.id}}" style="color:var(--rust)">{{this.title}}</a></td>
+          <td><span class="cat-badge cat-{{this.category}}">{{this.category}}</span></td>
+          <td>{{this.fmtDate}}</td>
+          <td>
+            {{#if this.isPending}}<span class="status-badge status-pending">Pending</span>{{/if}}
+            {{#if this.isApproved}}<span class="status-badge status-approved">Approved</span>{{/if}}
+            {{#if this.isRejected}}<span class="status-badge status-rejected">Rejected</span>{{/if}}
+          </td>
+          <td>
+            <button class="btn-feature-toggle" onclick="toggleFeature(''{{this.id}}'', this)">
+              {{#if this.featured}}⭐ Featured{{else}}☆ Feature{{/if}}
+            </button>
+          </td>
+          <td class="action-cell">
+            <a href="/edit-event/{{this.id}}" class="btn-edit">Edit</a>
+            <button class="btn-reject" onclick="deleteEvent(''{{this.id}}'')">Delete</button>
+          </td>
+        </tr>
+        {{/each}}
+      </tbody>
+    </table>
+  </div>
+
+  <!-- ── Users Tab ──────────────────────────────────────────────────────────── -->
+  <div id="tab-users" class="tab-content" style="display:none">
+    <table class="admin-table">
+      <thead>
+        <tr><th>Name</th><th>Email</th><th>Role</th><th>Actions</th></tr>
+      </thead>
+      <tbody>
+        {{#each allUsers}}
+        <tr id="user-row-{{this.id}}">
+          <td>{{this.name}}</td>
+          <td style="color:var(--muted); font-size:.88rem">{{this.email}}</td>
+          <td>
+            <select class="role-select" onchange="changeRole(''{{this.id}}'', this.value)">
+              <option value="user"      {{#if this.isUser}}selected{{/if}}>User</option>
+              <option value="organizer" {{#if this.isOrganizer}}selected{{/if}}>Organizer</option>
+              <option value="admin"     {{#if this.isAdmin}}selected{{/if}}>Admin</option>
+            </select>
+          </td>
+          <td>
+            <button class="btn-reject" onclick="deleteUser(''{{this.id}}'')">Delete</button>
+          </td>
+        </tr>
+        {{/each}}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<script src="/js/admin.js"></script>

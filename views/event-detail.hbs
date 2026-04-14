@@ -1,0 +1,101 @@
+﻿<div class="page">
+  <a href="/" class="back-btn">← Back to Events</a>
+
+  <!-- ── Hero Image ──────────────────────────────────────────────────────── -->
+  <div class="detail-hero">
+    {{#if event.image}}
+      <img src="{{event.image}}" alt="{{event.title}}" />
+    {{else}}
+      <div class="detail-hero-placeholder cat-bg-{{event.category}}">{{event.emoji}}</div>
+    {{/if}}
+  </div>
+
+  <div class="detail-layout">
+    <!-- ── Main Content ──────────────────────────────────────────────────── -->
+    <div class="detail-main">
+      <div class="detail-eyebrow">
+        <span class="cat-badge cat-{{event.category}}">{{event.category}}</span>
+        {{#if event.featured}}<span class="featured-badge">⭐ Featured</span>{{/if}}
+      </div>
+      <h1 class="detail-title">{{event.title}}</h1>
+      <p class="detail-desc">{{event.description}}</p>
+
+      <!-- RSVP & Attendee info — shown/updated by event-detail.js -->
+      <div id="rsvp-section" style="margin-top:32px; display:none">
+        <div style="display:flex; gap:12px; align-items:center; flex-wrap:wrap">
+          <button class="submit-btn" id="rsvp-btn" style="max-width:200px" onclick="toggleRSVP()">RSVP to this Event</button>
+          <span id="rsvp-count" style="color:var(--muted); font-size:.88rem"></span>
+        </div>
+      </div>
+
+      <!-- Attendees — shown only to organizer/admin by event-detail.js -->
+      <div id="attendees-section" style="margin-top:28px; display:none">
+        <h3 style="font-family:var(--font-display); font-size:1.1rem; margin-bottom:12px;">Attendees</h3>
+        <ul id="attendees-list" style="list-style:none; padding:0; display:flex; flex-direction:column; gap:6px;"></ul>
+      </div>
+    </div>
+
+    <!-- ── Sidebar ────────────────────────────────────────────────────────── -->
+    <div class="detail-sidebar">
+      <div class="info-card">
+        <div class="info-row">
+          <span class="info-icon">📅</span>
+          <div>
+            <div class="info-label">Date</div>
+            <div class="info-value">{{event.fmtDate}}</div>
+          </div>
+        </div>
+        <div class="info-row">
+          <span class="info-icon">⏰</span>
+          <div>
+            <div class="info-label">Time</div>
+            <div class="info-value">{{event.fmtTime}}</div>
+          </div>
+        </div>
+        <div class="info-row">
+          <span class="info-icon">📍</span>
+          <div>
+            <div class="info-label">Location</div>
+            <div class="info-value">{{event.location}}</div>
+          </div>
+        </div>
+        <div class="info-row">
+          <span class="info-icon">👤</span>
+          <div>
+            <div class="info-label">Organizer</div>
+            <div class="info-value">{{event.organizerName}}</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Bookmark button — updated by event-detail.js -->
+      <button id="bookmark-btn" class="action-btn" style="width:100%; padding:12px; background:var(--cream); color:var(--ink); border:1.5px solid var(--border); border-radius:8px; font-family:var(--font-body); font-weight:600; cursor:pointer; margin-bottom:16px; font-size:.92rem; transition:all .18s;" onclick="toggleBookmarkDetail()">
+        📌 Save Event
+      </button>
+
+      <!-- Map -->
+      <div class="map-frame">
+        <iframe
+          title="Event Location"
+          width="100%" height="220"
+          style="border:0; display:block"
+          loading="lazy"
+          allowfullscreen
+          src="https://maps.google.com/maps?q={{event.mapQuery}}&output=embed"
+        ></iframe>
+      </div>
+
+      <!-- Edit/Delete — shown only to owner/admin by JS -->
+      <div id="owner-actions" style="display:none; margin-top:16px; display:flex; flex-direction:column; gap:8px;">
+        <a id="edit-btn" href="/edit-event/{{event.id}}" class="back-btn" style="text-align:center; text-decoration:none; justify-content:center;">Edit Event</a>
+        <button id="delete-btn" onclick="deleteEvent('{{event.id}}')" style="width:100%; padding:11px; background:none; border:1.5px solid var(--rust); color:var(--rust); border-radius:8px; cursor:pointer; font-weight:600; font-family:var(--font-body);">Delete Event</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Pass event data to JS -->
+<script>
+  window.__EVENT__ = {{{json event}}};
+</script>
+<script src="/js/event-detail.js"></script>
